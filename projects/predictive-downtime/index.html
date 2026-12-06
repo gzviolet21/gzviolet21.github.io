@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<title>Predictive Downtime Model — Case study · Muhammad Azmi Ghozi Ramadhan</title>
+<meta name="description" content="A predictive-maintenance model for injection moulding that warns of 72% of unplanned stoppages with a median 14 minutes' notice, with the alarm threshold chosen on money, not F1.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/assets/case.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <a class="back" href="/">Portfolio</a>
+    <a href="https://github.com/gzviolet21/predictive-downtime-imm" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+
+  <header class="h reveal">
+    <p class="kicker">Case study · Open source</p>
+    <h1>Predictive Downtime Model</h1>
+    <p class="dek">
+      A dashboard tells you what downtime cost you last week. This model tells you which injection
+      moulding machine is about to stop in the next half hour, and what acting on that warning is
+      worth.
+    </p>
+    <div class="metaline">
+      <span>Role <b>Design &amp; build (solo)</b></span>
+      <span>Type <b>Predictive maintenance / ML</b></span>
+      <span>Stack <b>Python · pandas · scikit-learn</b></span>
+      <span>Status <b>Open source</b></span>
+    </div>
+    <div class="cta">
+      <a class="key" href="https://github.com/gzviolet21/predictive-downtime-imm" target="_blank" rel="noopener">View on GitHub ↗</a>
+      <a href="/">← Back to portfolio</a>
+    </div>
+  </header>
+
+  <div class="terminal reveal">
+    <div class="tbar"><i></i><i></i><i></i><span>held-out test · final 27 days · 240 stoppage events</span></div>
+<pre><span class="m"># sensor-only model, cost-optimal threshold</span>
+  stoppage events caught ....... <span class="c">72%</span>  (174 / 240)
+  median warning time .......... <span class="c">14.0 min</span>
+  false alarms ................. <span class="w">2.55</span> per machine per day
+  net benefit, annualised ...... <span class="c">$287K</span>  (~16% of unplanned downtime cost)</pre>
+  </div>
+
+  <div class="rule"></div>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">01 — The question</span></div>
+      <h2>Will this machine stop in the next 30 minutes?</h2>
+      <p>
+        Given the last 30 minutes of cycle data, will a machine suffer an unplanned stoppage of four
+        minutes or longer within the next 30? Thirty minutes is roughly the shortest warning that lets a
+        technician finish the run and pull the machine at a lot boundary, turning an unplanned stop
+        into a short planned one. A 90-second warning is impressive and <strong>operationally useless</strong>.
+      </p>
+      <p>
+        Real line data from my internships is confidential, so a generator simulates 702,722 cycles
+        across three machines over 90 days, encoding documented failure physics: screw and check-ring
+        wear, barrel heater drift and mould fouling. To keep it honest, 40% of degradation episodes
+        resolve on their own, some stoppages have no sensor precursor at all, and sensor noise is
+        large relative to the drift.
+      </p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">02 — Method</span></div>
+      <h2>Three decisions that keep the numbers real</h2>
+      <ul class="caps">
+        <li><b>Time-based split</b><span class="how">train 70% · test last 30%</span><span>Shuffling rows with rolling-window features leaks the future into training. It is the most common way a predictive-maintenance result turns out to be fiction.</span></li>
+        <li><b>PR-AUC, not accuracy</b><span class="how">6% positives</span><span>Always predicting "no stoppage" scores 94% accuracy. Gradient boosting reaches 0.612 PR-AUC against 0.550 for logistic regression and 0.061 for the base rate.</span></li>
+        <li><b>Event-level scoring</b><span class="how">events, not rows</span><span>One stoppage spans ~55 positive rows. What matters on the floor is whether each stoppage got an alarm in time, and how many alarms were nuisance.</span></li>
+      </ul>
+    </div>
+    <figure class="frame">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <img src="/assets/pdm-pr-curve.png" width="930" height="630" loading="lazy" alt="Precision-recall curves for gradient boosting, logistic regression and the base rate on the held-out test period" />
+      <figcaption>Precision–recall on the held-out final 30% of the calendar</figcaption>
+    </figure>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">03 — Threshold</span></div>
+      <h2>Choosing the alarm threshold on money, not F1</h2>
+      <p>
+        A false alarm costs a few minutes of a technician's attention; a missed stoppage costs the
+        line. So the threshold is swept against a cost model ($42 per downtime minute, $9 per false
+        alarm, 45% of true alarms actionable) instead of maximising F1. Net benefit is strongly
+        negative at low thresholds, where alarm fatigue swamps the savings, and collapses again at
+        high ones. The optimum is a narrow band.
+      </p>
+    </div>
+    <figure class="frame">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <img src="/assets/pdm-cost-curve.png" width="930" height="630" loading="lazy" alt="Net annual benefit plotted against alarm threshold, peaking in a narrow band" />
+      <figcaption>Net benefit across alarm thresholds</figcaption>
+    </figure>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">04 — Results</span></div>
+      <h2>The model I'd deploy is the one with less information</h2>
+      <p>
+        The strongest feature in the full model is minutes since the last stop: a hazard clock, not a
+        sensor reading. On real plant data it can encode maintenance habits rather than machine
+        health, and it won't transfer across lines. Dropping it costs a little PR-AUC (0.612 → 0.578)
+        but <strong>raises event recall from 64% to 72%</strong>, because the model has to read the actual
+        degradation signals. The price is more false alarms (2.55 vs 1.06 per machine-day), a trade-off
+        to agree with the line team rather than decide in a notebook.
+      </p>
+      <div class="facts">
+        <div class="fact"><b>72%</b><span>of unplanned stoppages warned in advance</span></div>
+        <div class="fact"><b>14 min</b><span>median notice before the stop</span></div>
+        <div class="fact"><b>$287K</b><span>net per year across three machines, base case</span></div>
+      </div>
+    </div>
+    <figure class="frame">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <img src="/assets/pdm-feature-importance.png" width="990" height="660" loading="lazy" alt="Feature importance for the full model: minutes since the last stop leads, followed by melt-temperature instability, cycle-time drift, hold-pressure decay and cushion collapse" />
+      <figcaption>Full model: the hazard clock (min_since_stop) dominates; behind it sit the physical precursors the sensor-only model relies on</figcaption>
+    </figure>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">05 — What it does not claim</span></div>
+      <h2>Honest limits</h2>
+      <p>
+        The data is synthetic: the method transfers, the exact numbers don't, and I'd expect lower
+        recall on a real line. 28% of stoppages are still missed, many with no sensor precursor at all.
+        The model flags risk, not root cause. The $287K rests mostly on how often operators can act on
+        a warning; even at 20% instead of 45%, it stays above $100K a year. The schema matches a typical
+        MES or historian export, so moving to real plant data means swapping the generator for a CSV loader.
+      </p>
+      <div class="stack">
+        <span>Python</span><span>pandas</span><span>NumPy</span><span>scikit-learn</span><span>HistGradientBoosting</span><span>matplotlib</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <p class="big">Have machine or process data that should warn you before things break?</p>
+      <a class="mail" href="mailto:ghoziazmi@gmail.com">ghoziazmi@gmail.com</a>
+    </div>
+    <p class="fine">© 2026 Muhammad Azmi Ghozi Ramadhan · <a href="/" style="color:inherit">Back to portfolio</a></p>
+  </footer>
+
+</div>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<script src="/assets/reveal.js" defer></script>
+</body>
+</html>

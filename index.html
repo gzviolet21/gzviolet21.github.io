@@ -113,6 +113,7 @@
   .frame .bar{display:flex; gap:6px; padding:4px 6px 10px}
   .frame .bar i{width:8px; height:8px; border-radius:50%; background:var(--line)}
   .frame img{display:block; width:100%; height:auto; border-radius:2px; border:1px solid var(--frame)}
+  .frame.phone{max-width:460px; justify-self:center; width:100%}
   .frame figcaption{font-family:var(--mono); font-size:11px; color:var(--ink-3); padding:10px 4px 2px; letter-spacing:.02em}
 
   .index{margin-top:8px}
@@ -242,10 +243,37 @@
   <section id="work">
     <div class="sec-head">
       <h2>Selected work</h2>
-      <span class="label">3 live demos · try them</span>
+      <span class="label">3 live products · try them</span>
     </div>
 
     <div class="flagship reveal">
+      <div>
+        <div class="pj-title">ShareLok <span class="badge">Live beta</span></div>
+        <div class="pj-meta">AI job agent · Telegram (WhatsApp in beta) · original product</div>
+        <p class="pj-body">
+          A CV-first job agent for Indonesian fresh graduates. Drop a CV into the chat and it reads
+          your degree, skills and target roles, then sends only full-time roles that ask for 0–2
+          years of experience, each with a plain-language reason it fits, a one-tap tailored CV and
+          recruiter DM, and deadline reminders.
+        </p>
+        <ul class="speclist">
+          <li>15+ job sources, from Kalibrr, Dealls and Kemnaker's Karirhub to corporate Workday and SmartRecruiters career sites, deduplicated across sources</li>
+          <li>Two-stage matching: rule-based eligibility (major, GPA, degree, language, real YOE in English and Bahasa), then a Gemini recruiter judge that drops weak matches instead of padding the list</li>
+          <li>Runs 24/7 on Google Cloud's free tier with a test-gated auto-deploy and rollback · 900+ automated tests</li>
+        </ul>
+        <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:center">
+          <a class="demo-link" href="https://t.me/sharelokbot" target="_blank" rel="noopener">Try it on Telegram <span class="arw">→</span></a>
+          <a class="demo-link" href="projects/sharelok/">Read the case study <span class="arw">→</span></a>
+        </div>
+      </div>
+      <figure class="frame fig phone">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <img src="assets/sharelok-onboarding.jpg" width="757" height="828" loading="lazy" alt="ShareLok Telegram chat: the bot greets the user in Bahasa Indonesia, asks for a CV, and replies with the degree, suggested roles and skills it read from the uploaded PDF" />
+        <figcaption>Onboarding in Telegram: send a CV, get back what the agent understood about you</figcaption>
+      </figure>
+    </div>
+
+    <div class="flagship rev reveal">
       <div>
         <div class="pj-title">CaseForge <span class="badge">Live demo</span></div>
         <div class="pj-meta">Case-interview assessment · recruitment screening · original product</div>
@@ -279,7 +307,7 @@
       </figure>
     </div>
 
-    <div class="flagship rev reveal">
+    <div class="flagship reveal">
       <div>
         <div class="pj-title">Auto Planning &amp; Document Management <span class="badge">Live demo</span></div>
         <div class="pj-meta">Internal tooling · multinational manufacturing (NDA)</div>
@@ -313,9 +341,9 @@
       </figure>
     </div>
 
-    <div class="flagship reveal">
+    <div class="flagship rev reveal">
       <div>
-        <div class="pj-title">Aptly <span class="badge">Live demo</span></div>
+        <div class="pj-title">Aptly <span class="badge">Demo offline</span></div>
         <div class="pj-meta">Psychometric test-prep platform · SaaS · original product</div>
         <p class="pj-body">
           A full test-prep platform for Indonesian job-seekers, built end to end: timed practice
@@ -327,10 +355,9 @@
         <ul class="speclist">
           <li>11 categories — numerical, verbal, logical, diagrammatic and other reasoning types, plus BUMN/CPNS-specific papers scored to the real BKN rules</li>
           <li>Auth, Postgres (Prisma), and a Midtrans-backed paid tier — signup to checkout, not just a UI mock</li>
-          <li>Deployed and reachable today, not a local-only prototype</li>
+          <li>Shipped and deployed end to end, not a local-only prototype (the public demo is offline for now)</li>
         </ul>
         <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:center">
-          <a class="demo-link" href="https://43-156-253-48.sslip.io/" target="_blank" rel="noopener">Open the live demo <span class="arw">→</span></a>
           <a class="demo-link" href="projects/aptly/">Read the case study <span class="arw">→</span></a>
         </div>
       </div>
@@ -366,9 +393,20 @@
       END HIDDEN -->
       <div class="row">
         <div>
+          <div class="rt">Predictive Downtime Model</div>
+          <div class="rm">Open source · ML for manufacturing</div>
+          <p class="rd">Warns which injection moulding machine is about to stop, with a median 14 minutes' notice, catching 72% of unplanned stoppages. Time-based split, PR-AUC and a cost model that puts the warnings at about $287K/year net across three machines, on simulated data that encodes real failure physics.</p>
+        </div>
+        <div class="rlinks">
+          <a class="rl" href="projects/predictive-downtime/">Case study →</a>
+          <a class="rl" href="https://github.com/gzviolet21/predictive-downtime-imm" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="row">
+        <div>
           <div class="rt">Alumni LinkedIn Sync</div>
           <div class="rm">Open source · Python automation</div>
-          <p class="rd">Maintains an alumni database by scoring likely LinkedIn matches and updating Google Sheets, with dry runs, confidence thresholds, and human review gates so automation stays conservative.</p>
+          <p class="rd">Keeps an alumni database current by finding likely LinkedIn profiles through official search APIs, reading role and company from search metadata, and writing to Google Sheets only above a confidence threshold. No login and no scraping by default; ambiguous rows go to human review.</p>
         </div>
         <div class="rlinks">
           <a class="rl" href="projects/alumni/">Case study →</a>

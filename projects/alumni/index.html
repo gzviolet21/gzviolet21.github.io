@@ -28,7 +28,7 @@
     <div class="metaline">
       <span>Role <b>Design &amp; build (solo)</b></span>
       <span>Type <b>Data pipeline / automation</b></span>
-      <span>Stack <b>Python · Playwright · Sheets API</b></span>
+      <span>Stack <b>Python · Search APIs · Sheets API</b></span>
       <span>Status <b>Open source</b></span>
     </div>
     <div class="cta">
@@ -85,7 +85,7 @@
       </p>
       <ul class="caps">
         <li><b>Match &amp; score</b><span class="how">name · school · dept · company</span><span>Candidate profiles are scored on multiple signals, not a single fuzzy name match.</span></li>
-        <li><b>High confidence → write</b><span class="how">scrape &amp; update</span><span>Current company, role, location, and status are scraped and written — but blank scraped fields never overwrite existing values.</span></li>
+        <li><b>High confidence → write</b><span class="how">extract &amp; update</span><span>Current company, role, location, and status are extracted from search-result metadata and written — but blank fields never overwrite existing values.</span></li>
         <li><b>Low confidence → review</b><span class="how">human gate</span><span>Ambiguous matches go to a review column instead of overwriting, with row-level notes and a last-checked date for repeatable follow-up.</span></li>
       </ul>
       <div class="note">
@@ -100,9 +100,10 @@
       <div class="eyebrow-row"><span class="label">03 — Architecture</span></div>
       <h2>A guarded pipeline from sheet to sheet</h2>
       <p>
-        The tool reads the alumni table from Google Sheets, discovers candidates through
-        configurable search providers, scrapes only the profiles it trusts, and writes back through
-        a confidence gate — recording status, notes, and a timestamp on every row it considers.
+        The tool reads the alumni table from Google Sheets, discovers candidates through official
+        search APIs, reads role and company straight from the indexed search metadata — no LinkedIn
+        login, no browser — and writes back through a confidence gate, recording status, notes, and
+        a timestamp on every row it considers.
       </p>
     </div>
     <div class="arch">
@@ -122,7 +123,7 @@
         <div class="node">
           <div class="nt">Gate</div>
           <div class="nb">Confidence check</div>
-          <div class="nd">High → scrape (Playwright); low → review column</div>
+          <div class="nd">High → extract fields &amp; write; low → review column</div>
         </div>
         <div class="arrow">→</div>
         <div class="node">
@@ -131,7 +132,7 @@
           <div class="nd">Preserve blanks · record status, notes, last-checked date</div>
         </div>
       </div>
-      <div class="loop"><b>dry-run first</b> — every run can preview its writes before committing, so the pipeline is safe to run again and again.</div>
+      <div class="loop"><b>dry-run first</b> — every run can preview its writes before committing, so the pipeline is safe to run again and again. Writes are batched with retry and backoff, and an opt-in Playwright fallback for thin snippets halts instantly if LinkedIn shows a login wall.</div>
     </div>
   </section>
 
@@ -140,7 +141,7 @@
       <div class="eyebrow-row"><span class="label">04 — What it demonstrates</span></div>
       <h2>Automation that knows its own limits</h2>
       <p>
-        The interesting engineering here isn't scraping — it's restraint: encoding confidence,
+        The interesting engineering here isn't data collection — it's restraint: encoding confidence,
         building review gates and dry runs, and preserving good data by default. It's the judgment
         that separates automation you can trust from a script that quietly wrecks a database.
       </p>
@@ -150,7 +151,7 @@
         <div class="fact"><b>0</b><span>blind overwrites — blanks never clobber clean data</span></div>
       </div>
       <div class="stack">
-        <span>Python</span><span>gspread / Sheets API</span><span>Playwright</span><span>SerpAPI</span><span>python-dotenv</span>
+        <span>Python</span><span>gspread / Sheets API</span><span>SerpAPI · Google CSE · Bing</span><span>Playwright (opt-in)</span><span>python-dotenv</span>
       </div>
     </div>
   </section>
