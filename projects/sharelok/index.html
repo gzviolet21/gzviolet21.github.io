@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<title>ShareLok — Case study · Muhammad Azmi Ghozi Ramadhan</title>
+<meta name="description" content="How ShareLok works: a CV-first Telegram job agent for Indonesian fresh graduates that filters out internships and fake entry-level roles and explains why each match fits.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/assets/case.css">
+<style>.frame.phone{max-width:520px; margin-left:auto; margin-right:auto}</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <a class="back" href="/">Portfolio</a>
+    <a href="https://github.com/gzviolet21/freshgrad-agent" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+
+  <header class="h reveal">
+    <p class="kicker">Case study · Original product · Live beta</p>
+    <h1>ShareLok</h1>
+    <p class="dek">
+      A CV-first job agent for Indonesian fresh graduates, living in Telegram. Send it a CV and it
+      only sends back full-time roles you can actually get, explains why each one fits, and
+      rewrites your CV bullets and recruiter message for it in one tap.
+    </p>
+    <div class="metaline">
+      <span>Role <b>Design &amp; build (solo, AI-assisted)</b></span>
+      <span>Type <b>AI agent / chat product</b></span>
+      <span>Stack <b>Python · FastAPI · Gemini · SQLite · Docker · GCP</b></span>
+      <span>Status <b>Live beta</b></span>
+    </div>
+    <div class="cta">
+      <a class="key" href="https://t.me/sharelokbot" target="_blank" rel="noopener">Try it on Telegram ↗</a>
+      <a href="https://github.com/gzviolet21/freshgrad-agent" target="_blank" rel="noopener">View on GitHub ↗</a>
+      <a href="/">← Back to portfolio</a>
+    </div>
+  </header>
+
+  <figure class="frame phone reveal">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <img src="/assets/sharelok-onboarding.jpg" width="757" height="828" alt="ShareLok Telegram chat: the bot greets the user in Bahasa Indonesia, asks for a CV, and replies with the degree, GPA, suggested roles and skills it read from the uploaded PDF" />
+    <figcaption>Step 1 of 3: send a CV (PDF, DOCX or a photo) and the agent shows what it understood before matching anything</figcaption>
+  </figure>
+
+  <div class="rule"></div>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">01 — Problem</span></div>
+      <h2>"Entry level" rarely means entry level</h2>
+      <p>
+        Indonesian job boards are crowded with internships, contract work and so-called fresh-grad
+        roles that quietly ask for three years of experience. A new graduate can spend hours a day
+        filtering listings, and generic job alerts ignore what their CV actually says.
+      </p>
+      <p>
+        The goal was an agent that does that filtering <strong>strictly and honestly</strong>: fewer,
+        better matches, each with a reason a graduate can check, delivered in the chat app they
+        already use.
+      </p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">02 — Approach</span></div>
+      <h2>Read the CV, filter hard, then let a model judge the shortlist</h2>
+      <ul class="caps">
+        <li><b>CV-first onboarding</b><span class="how">PDF · DOCX · photo</span><span>Column-aware PDF parsing, with a Gemini multimodal fallback for scanned or Canva CVs. The user confirms the inferred roles with one tap before matching starts.</span></li>
+        <li><b>Hard eligibility rules</b><span class="how">English + Bahasa Indonesia</span><span>Internships, senior titles and real experience requirements ("pengalaman minimal 3 tahun", "3+ years") are rejected, plus major, GPA, degree level and required-language checks.</span></li>
+        <li><b>Model judge on the shortlist</b><span class="how">one batch call</span><span>Stage 1 ranks on role families and weighted skills; Stage 2 asks Gemini to judge the top candidates like a recruiter. Weak matches are dropped, not padded, and the score shown is the real one.</span></li>
+        <li><b>One-tap actions</b><span class="how">tailor · save · skip</span><span>ATS keywords, rewritten CV bullets and a formal recruiter DM for each role; saved roles get 48-hour deadline reminders; "not for me" teaches the agent what to avoid.</span></li>
+      </ul>
+      <div class="note">
+        <span class="label">Design decision — fewer, truer matches</span>
+        <p>The matcher is allowed to return <strong>nothing</strong>. Sending two roles that genuinely fit builds more trust than ten that look busy, so there is no minimum list length and no inflated match percentage.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">03 — Architecture</span></div>
+      <h2>From 15+ job sources to one chat message</h2>
+      <p>
+        Every two hours the pipeline pulls from Indonesian boards (Kalibrr, Dealls, Loker.id,
+        Kemnaker's Karirhub and more), corporate career sites on Workday and SmartRecruiters, and
+        global ATS feeds. Quota-limited APIs run on their own cooldowns so they stay inside free
+        tiers.
+      </p>
+    </div>
+    <div class="arch">
+      <div class="flow">
+        <div class="node">
+          <div class="nt">Ingest</div>
+          <div class="nb">15+ sources</div>
+          <div class="nd">Boards, government portal, corporate career sites, ATS feeds</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="nt">Clean</div>
+          <div class="nb">Dedup + classify</div>
+          <div class="nd">Company + title + city fingerprint; 0–2 YOE full-time filter; salary &amp; deadline extraction</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="nt">Match</div>
+          <div class="nb">Rules → judge</div>
+          <div class="nd">Eligibility, role &amp; skill ranking, then a Gemini recruiter judge</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <div class="nt">Deliver</div>
+          <div class="nb">Telegram</div>
+          <div class="nd">Match cards, instant alerts, reminders; WhatsApp in beta on the same agent core</div>
+        </div>
+      </div>
+      <div class="loop"><b>tracked apply links</b>: every "Apply" goes through a short link, so the funnel from CV upload to click-through is measurable.</div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">04 — Engineering decisions</span></div>
+      <h2>Built to run unattended on a $0 server</h2>
+      <p>
+        ShareLok runs 24/7 on a Google Cloud free-tier VM. Deploys build a fresh image, run the full
+        test suite inside it with no network, health-check the new container and roll back
+        automatically if it fails. Scheduled jobs remember their last run, so a restart never
+        re-sends a digest, and admin endpoints fail closed when no token is set.
+      </p>
+      <div class="facts">
+        <div class="fact"><b>15+</b><span>job sources, deduplicated across boards</span></div>
+        <div class="fact"><b>900+</b><span>automated tests, run on every deploy</span></div>
+        <div class="fact"><b>2</b><span>languages: full Bahasa Indonesia and English copy</span></div>
+      </div>
+      <div class="stack">
+        <span>Python</span><span>FastAPI</span><span>python-telegram-bot</span><span>Gemini API</span><span>SQLite</span><span>PyMuPDF</span><span>Docker</span><span>Caddy</span><span>Google Cloud</span><span>pytest</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">05 — Next</span></div>
+      <h2>What comes after the beta</h2>
+      <p>
+        Opening WhatsApp to all users, moving from SQLite to Postgres with pgvector, and measuring
+        match precision with real users instead of test personas.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <p class="big">Want an agent that does the tedious filtering for your users or team?</p>
+      <a class="mail" href="mailto:ghoziazmi@gmail.com">ghoziazmi@gmail.com</a>
+    </div>
+    <p class="fine">© 2026 Muhammad Azmi Ghozi Ramadhan · <a href="/" style="color:inherit">Back to portfolio</a></p>
+  </footer>
+
+</div>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<script src="/assets/reveal.js" defer></script>
+</body>
+</html>
