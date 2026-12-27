@@ -27,8 +27,8 @@
     </p>
     <div class="metaline">
       <span>Role <b>Design &amp; build (solo)</b></span>
-      <span>Type <b>Data pipeline / automation</b></span>
-      <span>Stack <b>Python · Search APIs · Sheets API</b></span>
+      <span>Type <b>Data pipeline / automation / API</b></span>
+      <span>Stack <b>Python · FastAPI · Search APIs · Sheets API</b></span>
       <span>Status <b>Open source</b></span>
     </div>
     <div class="cta">
@@ -138,7 +138,24 @@
 
   <section class="reveal">
     <div class="col">
-      <div class="eyebrow-row"><span class="label">04 — What it demonstrates</span></div>
+      <div class="eyebrow-row"><span class="label">04 — From script to service</span></div>
+      <h2>The same rules, behind an API</h2>
+      <p>
+        In December 2026 the single script became a shared core with a FastAPI service on top. Other
+        tools can now audit a list offline, match or enrich one person, or upload a CSV as a batch
+        job, and the same confidence gate applies to all of them.
+      </p>
+      <ul class="caps">
+        <li><b>Batch jobs</b><span class="how">CSV in, CSV out</span><span>Jobs are queued in SQLite and pick up where they left off after a restart, with results in the original row order.</span></li>
+        <li><b>Review queue</b><span class="how">accept or reject</span><span>Low-confidence matches wait for a person, and each decision is recorded.</span></li>
+        <li><b>Safe to connect</b><span class="how">keys · limits · signatures</span><span>API keys, per-key rate limits, and HMAC-signed webhooks when a job finishes.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="col">
+      <div class="eyebrow-row"><span class="label">05 — What it demonstrates</span></div>
       <h2>Automation that knows its own limits</h2>
       <p>
         The interesting engineering here isn't data collection — it's restraint: encoding confidence,
@@ -151,7 +168,7 @@
         <div class="fact"><b>0</b><span>blind overwrites — blanks never clobber clean data</span></div>
       </div>
       <div class="stack">
-        <span>Python</span><span>gspread / Sheets API</span><span>SerpAPI · Google CSE · Bing</span><span>Playwright (opt-in)</span><span>python-dotenv</span>
+        <span>Python</span><span>FastAPI</span><span>SQLite</span><span>Docker</span><span>gspread / Sheets API</span><span>SerpAPI · Google CSE · Bing</span><span>Playwright (opt-in)</span><span>python-dotenv</span>
       </div>
     </div>
   </section>
